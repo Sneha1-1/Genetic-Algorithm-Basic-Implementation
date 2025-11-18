@@ -1,0 +1,97 @@
+Using device: cpu
+Starting with 6 Population:
+[Arch(conv=2, acc=0.0000), Arch(conv=2, acc=0.0000), Arch(conv=2, acc=0.0000), Arch(conv=3, acc=0.0000), Arch(conv=1, acc=0.0000), Arch(conv=1, acc=0.0000)]
+
+
+============================================================
+Generation 1/3
+============================================================
+Evaluating architecture 1/6... Fitness: 0.5794, Accuracy: 0.6010
+Evaluating architecture 2/6... Fitness: 0.5792, Accuracy: 0.5850
+Evaluating architecture 3/6... Fitness: 0.5669, Accuracy: 0.5880
+Evaluating architecture 4/6... Fitness: 0.6127, Accuracy: 0.6160
+Evaluating architecture 5/6... Fitness: 0.5200, Accuracy: 0.5410
+Evaluating architecture 6/6... Fitness: 0.4880, Accuracy: 0.5300
+
+Sorting population in terms of fitness score (high -> low) ...
+Best in generation: Arch(conv=3, acc=0.6160)
+
+Best overall: Arch(conv=3, acc=0.6160)
+
+Performing tournament selection of total population: 6 ...
+Performing Crossover & Mutation ...
+Elitism: Keeping top 2 architectures in next generation.
+Next Generation: [Arch(conv=3, acc=0.6160), Arch(conv=2, acc=0.6010), Arch(conv=2, acc=0.0000), Arch(conv=2, acc=0.0000), Arch(conv=2, acc=0.0000), Arch(conv=3, acc=0.0000)]
+
+============================================================
+Generation 2/3
+============================================================
+Evaluating architecture 1/6... Fitness: 0.6397, Accuracy: 0.6430
+Evaluating architecture 2/6... Fitness: 0.5744, Accuracy: 0.5960
+Evaluating architecture 3/6... Fitness: 0.5694, Accuracy: 0.5910
+Evaluating architecture 4/6... Fitness: 0.5814, Accuracy: 0.6030
+Evaluating architecture 5/6... Fitness: 0.5794, Accuracy: 0.6010
+Evaluating architecture 6/6... Fitness: 0.6429, Accuracy: 0.6490
+
+Sorting population in terms of fitness score (high -> low) ...
+Best in generation: Arch(conv=3, acc=0.6490)
+
+Best overall: Arch(conv=3, acc=0.6490)
+
+Performing tournament selection of total population: 6 ...
+Performing Crossover & Mutation ...
+Elitism: Keeping top 2 architectures in next generation.
+Next Generation: [Arch(conv=3, acc=0.6490), Arch(conv=3, acc=0.6430), Arch(conv=3, acc=0.0000), Arch(conv=3, acc=0.0000), Arch(conv=3, acc=0.0000), Arch(conv=3, acc=0.0000)]
+
+============================================================
+Generation 3/3
+============================================================
+Evaluating architecture 1/6... Fitness: 0.6449, Accuracy: 0.6510
+Evaluating architecture 2/6... Fitness: 0.6377, Accuracy: 0.6410
+Evaluating architecture 3/6... Fitness: 0.6429, Accuracy: 0.6490
+Evaluating architecture 4/6... Fitness: 0.6539, Accuracy: 0.6600
+Evaluating architecture 5/6... Fitness: 0.6279, Accuracy: 0.6340
+Evaluating architecture 6/6... Fitness: 0.6349, Accuracy: 0.6410
+
+Sorting population in terms of fitness score (high -> low) ...
+Best in generation: Arch(conv=3, acc=0.6600)
+
+Best overall: Arch(conv=3, acc=0.6600)
+
+Performing tournament selection of total population: 6 ...
+Performing Crossover & Mutation ...
+Elitism: Keeping top 2 architectures in next generation.
+Next Generation: [Arch(conv=3, acc=0.6600), Arch(conv=3, acc=0.6510), Arch(conv=3, acc=0.0000), Arch(conv=3, acc=0.6600), Arch(conv=3, acc=0.0000), Arch(conv=3, acc=0.0000)]
+
+============================================================
+FINAL BEST ARCHITECTURE
+============================================================
+Genes: {'num_conv': 3, 'conv_configs': [{'filters': 64, 'kernel_size': 5}, {'filters': 32, 'kernel_size': 5}, {'filters': 32, 'kernel_size': 5}], 'pool_type': 'max', 'activation': 'leaky_relu', 'fc_units': 256}
+Accuracy: 0.6600
+Fitness: 0.6539
+
+Total parameters: 609,098
+
+Model architecture:
+CNN(
+  (features): Sequential(
+    (0): Conv2d(3, 64, kernel_size=(5, 5), stride=(1, 1), padding=(2, 2))
+    (1): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (2): LeakyReLU(negative_slope=0.1, inplace=True)
+    (3): Conv2d(64, 32, kernel_size=(5, 5), stride=(1, 1), padding=(2, 2))
+    (4): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (5): LeakyReLU(negative_slope=0.1, inplace=True)
+    (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+    (7): Conv2d(32, 32, kernel_size=(5, 5), stride=(1, 1), padding=(2, 2))
+    (8): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (9): LeakyReLU(negative_slope=0.1, inplace=True)
+    (10): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+  )
+  (classifier): Sequential(
+    (0): Flatten(start_dim=1, end_dim=-1)
+    (1): Linear(in_features=2048, out_features=256, bias=True)
+    (2): ReLU(inplace=True)
+    (3): Dropout(p=0.5, inplace=False)
+    (4): Linear(in_features=256, out_features=10, bias=True)
+  )
+)

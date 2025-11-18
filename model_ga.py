@@ -2,15 +2,15 @@ import torch, random, os, json
 import torch.nn as nn
 from torch.optim import AdamW
 from copy import deepcopy
-
+import numpy as np
 from model_cnn import CNN
 
 # Define the search space for CNN architecture
 class CNNSearchSpace:
     def __init__(self):
-        self.conv_layers = [1, 2, 3, 4]
-        self.filters = [16, 32, 64, 128]
-        self.kernel_sizes = [3, 5, 7]
+        self.conv_layers = [1, 2, 3]
+        self.filters = [16, 32, 64]
+        self.kernel_sizes = [3, 5]
         self.pool_types = ['max', 'avg']
         self.activations = ['relu', 'leaky_relu']
         self.fc_units = [64, 128, 256, 512]
@@ -139,6 +139,33 @@ class GeneticAlgorithm:
         
         return selected
     
+    def calculate_cum_proba(self, fitness, total):
+        prev_sum = 0
+        cum_proba = []
+        for value in fitness:
+            prev_sum += value
+            proba = prev_sum/total
+            cum_proba.append(proba)
+
+        return cum_proba
+    
+    def roulette_wheel_selection(self):
+        selected = []
+        selection_size = 3
+        sorted_population = sorted(self.population, key=lambda entity: entity.fitness, reverse=False)
+        fitness = [entity.fitness for entity in sorted_population]
+        total = sum(fitness)
+        cum_proba = self.calculate_cum_proba(fitness, total)
+        rn_proba = np.random.uniform(0, 1)
+        for index_v, entity in enumerate(sorted_population):
+            if selection_size == 0:
+                break
+            if cum_proba[index_v]>=rn_proba:
+                selected.append(entity)
+                selection_size -= 1
+
+        return selected
+                
     def crossover(self, parent1, parent2):
         """Single-point crossover for architectures"""
         if random.random() > self.crossover_rate:
@@ -241,8 +268,8 @@ class GeneticAlgorithm:
             
             # Selection
             print(f"\nPerforming tournament selection of total population: {self.population_size} ...", flush=True)
-            selected = self.selection()
-            
+            # selected = self.selection()
+            selected = self.roulette_wheel_selection()            
             # Crossover and Mutation
             print(f"Performing Crossover & Mutation ...", flush=True)
             next_generation = []

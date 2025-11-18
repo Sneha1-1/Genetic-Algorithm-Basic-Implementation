@@ -11,12 +11,14 @@ from model_cnn import CNN
 parent = os.path.abspath('')
 if not os.path.exists(os.path.join(parent, 'outputs')):
     os.mkdir(os.path.join(parent, 'outputs'))
-all_logs = [i for i in os.listdir(os.path.join(parent, 'outputs')) if 'log' in i]
-os.mkdir(os.path.join(parent, 'outputs', f'run_{len(all_logs)+1}'))
+all_runs = [i for i in os.listdir(os.path.join(parent, 'outputs')) if 'run' in i]
+if not os.path.exists(os.path.join(parent, 'outputs', f'run_{len(all_runs)+1}')):
+    os.mkdir(os.path.join(parent, 'outputs', f'run_{len(all_runs)+1}'))
+
 
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
-sys.stdout = open(os.path.join(parent, 'outputs', f'run_{len(all_logs)+1}', f'nas_run.log'), 'w')
+sys.stdout = open(os.path.join(parent, 'outputs', f'run_{len(all_runs)+1}', f'nas_run.log'), 'w')
 
 print(f"Using device: {device}", flush=True)
 
@@ -38,13 +40,13 @@ val_loader = DataLoader(val_subset, batch_size=256, shuffle=False)
 
 # Run NAS with GA
 ga = GeneticAlgorithm(
-    population_size=10,  # Small population for demonstration
-    generations=5,       # Few generations for quick results
+    population_size=6,  # Small population for demonstration
+    generations=3,       # Few generations for quick results
     mutation_rate=0.3,
     crossover_rate=0.7
 )
 
-best_arch = ga.evolve(train_loader, val_loader, device, run=len(all_logs)+1)
+best_arch = ga.evolve(train_loader, val_loader, device, run=len(all_runs)+1)
 
 print(f"\n{'='*60}", flush=True)
 print("FINAL BEST ARCHITECTURE", flush=True)
