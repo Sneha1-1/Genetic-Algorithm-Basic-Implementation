@@ -60,7 +60,7 @@ final_model = CNN(best_arch.genes).to(device)
 print(f"\nTotal parameters: {sum(p.numel() for p in final_model.parameters()):,}", flush=True)
 print(f"\nModel architecture:\n{final_model}", flush=True)
 
-with open(os.path.join(parent, 'outputs', f'run_{len(all_logs)+1}', f"best_arch.pkl"), 'wb') as f:
+with open(os.path.join(parent, 'outputs', f'run_{len(all_runs)+1}', f"best_arch.pkl"), 'wb') as f:
     pickle.dump(best_arch, f)
 
 sys.stdout = sys.__stdout__

@@ -98,9 +98,31 @@ class GeneticAlgorithm:
                         correct += (predicted == labels).sum().item()
             
                 accuracy = correct / len(val_loader.dataset)
-                if accuracy > best_acc:
+                num_conv_params = 0
+                num_fc_params = 0
+                for name, layer in model.named_modules():
+                    if isinstance(layer, nn.Conv2d):
+                        k_h, k_w = layer.kernel_size
+                        in_ch = layer.in_channels
+                        out_ch = layer.out_channels
+                        bias_term = 1 if layer.bias is not None else 0
+                        
+                        num_conv_params += (k_h * k_w * in_ch + bias_term) * out_ch
+                    if isinstance(layer, nn.Linear):
+                        in_f = layer.in_features
+                        out_f = layer.out_features
+                        bias_term = out_f if layer.bias is not None else 0
+                        
+                        num_fc_params += in_f * out_f + bias_term
+                print("Number of convolution parameters = ", num_conv_params)
+                print("Number of Fully connected layer parameters = ", num_fc_params)   
+                num_conv_params = num_conv_params / 1e6
+                num_fc_params = num_fc_params /1e8
+
+                penalized_accuracy = accuracy - num_conv_params - num_fc_params
+                if penalized_accuracy > best_acc:
                     step = 0
-                    best_acc = accuracy
+                    best_acc = penalized_accuracy
                     best_epoch = epoch
                 else:
                     step += 1
@@ -110,7 +132,8 @@ class GeneticAlgorithm:
             # Calculate model complexity penalty
             num_params = sum(p.numel() for p in model.parameters())
             complexity_penalty = num_params / 1e6  # Normalize
-
+           
+            
             del model, inputs, outputs, labels
             torch.cuda.empty_cache()
             
