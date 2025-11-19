@@ -98,6 +98,27 @@ class GeneticAlgorithm:
                         correct += (predicted == labels).sum().item()
             
                 accuracy = correct / len(val_loader.dataset)
+                fc_params = 0
+                conv_params = 0
+                for name, layer in model.named_modules():
+                    if isinstance(layer, nn.Conv2d):
+                        k_h, k_w = layer.kernel_size
+                        in_ch = layer.in_channels
+                        out_ch = layer.out_channels
+                        bias_term = 1 if layer.bias is not None else 0
+                        
+                        conv_params += (k_h * k_w * in_ch + bias_term) * out_ch
+                        
+                    if isinstance(layer, nn.Linear):
+                        in_f = layer.in_features
+                        out_f = layer.out_features
+                        bias_term = out_f if layer.bias is not None else 0
+                        
+                        fc_params += in_f * out_f + bias_term
+                        
+                print("\nNumber of convolution parameters - ", conv_params)
+                print("\nNumber of fully connected layer parameters - ", fc_params)
+                print("\nAccuracy -", accuracy)
                 if accuracy > best_acc:
                     step = 0
                     best_acc = accuracy
@@ -157,6 +178,7 @@ class GeneticAlgorithm:
         total = sum(fitness)
         cum_proba = self.calculate_cum_proba(fitness, total)
         rn_proba = np.random.uniform(0, 1)
+        print("Selection Probability - ",rn_proba)
         for index_v, entity in enumerate(sorted_population):
             if selection_size == 0:
                 break
@@ -254,7 +276,7 @@ class GeneticAlgorithm:
                 print(f"Evaluating architecture {i+1}/{self.population_size}...", end=' ', flush=True)
                 fitness = self.evaluate_fitness(arch, train_loader, val_loader, device)
                 print(f"Fitness: {fitness:.4f}, Accuracy: {arch.accuracy:.4f}", flush=True)
-            
+                
             # Sort by fitness score
             print(f"\nSorting population in terms of fitness score (high -> low) ...", flush=True)
             self.population.sort(key=lambda x: x.fitness, reverse=True)
